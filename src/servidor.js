@@ -15,18 +15,24 @@ export const PRESETS = {
   'preto-e-branco': { brilho: 1.03, saturacao: 0, contraste: 1.12, nitidez: 1.0, cinza: true, normalizar: true },
 };
 
-function svgMarca(texto, largura, altura) {
+export const POSICOES_MARCA = ['centro','inferior-esquerdo','inferior-direito','superior-esquerdo','superior-direito'];
+function svgMarca(texto, largura, altura, posicao = 'inferior-esquerdo') {
   const menor = Math.min(largura, altura);
   const fonte = Math.max(14, Math.round(menor * 0.033));
   const margem = Math.round(menor * 0.028);
   const esc = texto.replace(/[<>&"]/g, '');
+  const pos = POSICOES_MARCA.includes(posicao) ? posicao : 'inferior-esquerdo';
+  const x = pos === 'centro' ? largura / 2 : pos.endsWith('esquerdo') ? margem : largura - margem;
+  const y = pos === 'centro' ? altura / 2 : pos.startsWith('superior') ? margem + fonte * 0.8 : altura - margem;
+  const anchor = pos === 'centro' ? 'middle' : pos.endsWith('esquerdo') ? 'start' : 'end';
+  const baseline = pos === 'centro' ? ' dominant-baseline="middle"' : '';
   return Buffer.from(`<svg width="${largura}" height="${altura}" xmlns="http://www.w3.org/2000/svg">
-    <text x="${largura - margem}" y="${altura - margem}" text-anchor="end"
+    <text x="${x}" y="${y}" text-anchor="${anchor}"${baseline}
       font-family="DejaVu Sans, Arial, sans-serif" font-size="${fonte}" font-weight="600"
       fill="white" fill-opacity="0.92" stroke="black" stroke-opacity="0.35" stroke-width="${Math.max(1, fonte / 18)}">${esc}</text></svg>`);
 }
 
-export async function editar(buffer, { preset = 'natural', marca = null, qualidade = 92, larguraMax = null } = {}) {
+export async function editar(buffer, { preset = 'natural', marca = null, posicao = 'inferior-esquerdo', qualidade = 92, larguraMax = null } = {}) {
   const p = PRESETS[preset] || PRESETS.natural;
   let img = sharp(buffer).rotate();
   const meta = await img.metadata();
@@ -40,7 +46,7 @@ export async function editar(buffer, { preset = 'natural', marca = null, qualida
   let saida = await img.jpeg({ quality: qualidade, mozjpeg: true }).toBuffer();
   if (marca) {
     const m = await sharp(saida).metadata();
-    saida = await sharp(saida).composite([{ input: svgMarca(String(marca), m.width, m.height) }])
+    saida = await sharp(saida).composite([{ input: svgMarca(String(marca), m.width, m.height, posicao) }])
       .jpeg({ quality: qualidade, mozjpeg: true }).toBuffer();
   }
   return saida;
@@ -66,12 +72,12 @@ const servidor = http.createServer(async (req, res) => {
   const json = (cod, obj) => { res.writeHead(cod, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
   try {
     if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/painel')) { try { const html = await readFile(new URL('../public/index.html', import.meta.url)); res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}); return res.end(html); } catch { return json(500,{erro:'Painel não encontrado'}); } }
-    if (req.method === 'GET' && u.pathname === '/api') return json(200, { servico: 'AL Vision — edição de fotos por Alisson Lira', presets: Object.keys(PRESETS), uso: 'POST /editar {url, preset, marca} ou envie a imagem crua no corpo com ?preset=vibrante&marca=@fotografo' });
+    if (req.method === 'GET' && u.pathname === '/api') return json(200, { servico: 'AL Vision — edição de fotos por Alisson Lira', presets: Object.keys(PRESETS), posicoesMarca: POSICOES_MARCA, uso: 'POST /editar {url, preset, marca, posicao} ou envie a imagem crua no corpo com ?preset=vibrante&marca=@fotografo&posicao=centro' });
     if (req.method === 'GET' && u.pathname === '/saude') return json(200, { ok: true });
     if (req.method === 'GET' && u.pathname === '/editar') {
       const url = u.searchParams.get('url');
       if (!url) throw new Error('Informe a url da imagem');
-      const editada = await editar(await baixar(url), { preset: u.searchParams.get('preset') || 'natural', marca: u.searchParams.get('marca'), qualidade: Math.min(100,Math.max(50,parseInt(u.searchParams.get('qualidade'))||92)) });
+      const editada = await editar(await baixar(url), { preset: u.searchParams.get('preset') || 'natural', marca: u.searchParams.get('marca'), posicao: u.searchParams.get('posicao') || u.searchParams.get('posicaoMarca') || 'inferior-esquerdo', qualidade: Math.min(100,Math.max(50,parseInt(u.searchParams.get('qualidade'))||92)) });
       res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': editada.length, 'Cache-Control': 'public, max-age=86400' });
       return res.end(editada);
     }
@@ -79,12 +85,12 @@ const servidor = http.createServer(async (req, res) => {
       const partes = []; let total = 0;
       for await (const c of req) { total += c.length; if (total > LIMITE) throw new Error('Arquivo maior que 25 MB'); partes.push(c); }
       const corpo = Buffer.concat(partes);
-      let buffer, opcoes = { preset: u.searchParams.get('preset') || 'natural', marca: u.searchParams.get('marca'), qualidade: Math.min(100,Math.max(50,parseInt(u.searchParams.get('qualidade'))||92)) };
+      let buffer, opcoes = { preset: u.searchParams.get('preset') || 'natural', marca: u.searchParams.get('marca'), posicao: u.searchParams.get('posicao') || u.searchParams.get('posicaoMarca') || 'inferior-esquerdo', qualidade: Math.min(100,Math.max(50,parseInt(u.searchParams.get('qualidade'))||92)) };
       if ((req.headers['content-type'] || '').includes('application/json')) {
         const dados = JSON.parse(corpo.toString());
         if (!dados.url) throw new Error('Informe a url da imagem');
         buffer = await baixar(dados.url);
-        opcoes = { preset: dados.preset || 'natural', marca: dados.marca || null, qualidade: dados.qualidade || 92, larguraMax: dados.larguraMax || null };
+        opcoes = { preset: dados.preset || 'natural', marca: dados.marca || null, posicao: dados.posicao || dados.posicaoMarca || 'inferior-esquerdo', qualidade: dados.qualidade || 92, larguraMax: dados.larguraMax || null };
       } else buffer = corpo;
       const editada = await editar(buffer, opcoes);
       res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': editada.length });
