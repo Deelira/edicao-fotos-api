@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AL Vision — Edição de fotos | Alisson Lira</title>
-<meta name="description" content="Edite fotos na hora: presets, ajustes, marca d'água e antes/depois. AL Vision, por Alisson Lira.">
+<meta name="description" content="Presets profissionais com curva tonal, split tone, HSL seletivo, grão e vinheta. Foto inteira, sem corte. AL Vision, por Alisson Lira.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -15,13 +15,14 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(700px 4
 .pill b{color:#7bd88f}
 h1{font-size:clamp(38px,6.5vw,72px);line-height:.93;letter-spacing:-.05em;margin:36px 0 12px;max-width:820px}
 h1 em{color:#ff6a26;font-style:normal}
-.sub{color:#c9c3b4;font-size:18px;line-height:1.55;max-width:720px;margin:0}
+.sub{color:#c9c3b4;font-size:18px;line-height:1.55;max-width:740px;margin:0}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) 400px;gap:18px;margin-top:30px;align-items:start}
 @media(max-width:920px){.grid{grid-template-columns:1fr}}
 .card{background:rgba(26,25,23,.88);border:1px solid #33302a;border-radius:26px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .stage{position:sticky;top:16px}@media(max-width:920px){.stage{position:static}}
-.compare{position:relative;border-radius:20px;overflow:hidden;background:#080707;aspect-ratio:4/3;touch-action:none;cursor:ew-resize;user-select:none}
-.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+/* Foto INTEIRA, sem corte: o palco assume a proporção original da foto */
+.compare{position:relative;border-radius:20px;overflow:hidden;background:#080707;aspect-ratio:4/3;max-height:76vh;margin:0 auto;touch-action:none;cursor:ew-resize;user-select:none}
+.compare img,.compare canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .after{position:absolute;inset:0;overflow:hidden}
 .handle{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 24px rgba(255,106,38,.8);transform:translateX(-50%);z-index:5;pointer-events:none}
 .handle:after{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#ff6a26;color:#fff;min-width:48px;height:48px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-weight:900;letter-spacing:2px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -38,10 +39,11 @@ h1 em{color:#ff6a26;font-style:normal}
 .ghost{background:#26241f;color:#f2efe7;border:1px solid #3a372f}
 label.lab{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a8a396;display:flex;justify-content:space-between;margin:22px 0 10px}
 label.lab output{color:#ffb38f;letter-spacing:0}
-.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .preset{border:2px solid transparent;background:#26241f;color:#f2efe7;border-radius:16px;padding:0;overflow:hidden;cursor:pointer;font:700 12px Archivo;transition:.16s;text-align:center}
-.preset img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.preset span{display:block;padding:7px 2px 8px}
+.preset canvas{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.preset span{display:block;padding:7px 3px 2px;line-height:1.25}
+.preset small{display:block;color:#a8a396;font:500 10.5px Archivo;padding:0 4px 8px;line-height:1.3}
 .preset:hover{transform:translateY(-2px)}
 .preset.on{border-color:#ff6a26;box-shadow:0 8px 24px rgba(255,106,38,.35)}
 input[type=range]{width:100%;accent-color:#ff6a26;height:28px;cursor:pointer}
@@ -61,16 +63,16 @@ footer{color:#8f8a7c;font-size:13px;margin-top:28px;line-height:1.6}
 .card,.top,h1,.sub{animation:pop .55s both}.grid .card:nth-child(2){animation-delay:.08s}
 </style></head><body><main class="wrap">
 <div class="top"><div><div class="logo">AL Vision<i>.</i></div><div class="tag">por Alisson Lira · edição automática</div></div>
-<div class="pill"><b>●</b> Edição instantânea, direto no navegador</div></div>
+<div class="pill"><b>●</b> Presets profissionais · foto inteira, sem corte</div></div>
 <h1>Sua foto, editada <em>na hora.</em></h1>
-<p class="sub">Toque num estilo e veja a foto mudar na hora. Arraste a barrinha para comparar, ajuste do seu jeito e baixe. Sem esperar servidor.</p>
+<p class="sub">Presets no padrão de editor profissional: curva tonal, split tone, HSL seletivo, grão de filme e vinheta. A foto aparece inteira, na proporção original — toque num estilo, arraste a barrinha e baixe.</p>
 <div class="grid">
 <section class="card stage">
 <div class="compare" id="compare">
 <img id="imgAntes" alt="Foto original">
-<div class="after" id="after"><img id="imgDepois" alt="Foto editada"></div>
+<div class="after" id="after"><canvas id="canvasDepois"></canvas></div>
 <div class="handle" id="handle"></div>
-<span class="badge l">ANTES</span><span class="badge r" id="badgePreset">DEPOIS · VIBRANTE</span>
+<span class="badge l">ANTES</span><span class="badge r" id="badgePreset">DEPOIS</span>
 <span class="marcaPrev" id="marcaPrev"></span>
 </div>
 <div class="stageBar">
@@ -81,11 +83,11 @@ footer{color:#8f8a7c;font-size:13px;margin-top:28px;line-height:1.6}
 <div class="status" id="status">Foto de exemplo carregada — toque nos estilos ao lado e arraste a barrinha.</div>
 </section>
 <section class="card">
-<label class="lab">Estilo <output id="presetNome">Vibrante</output></label>
+<label class="lab">Preset profissional <output id="presetNome"></output></label>
 <div class="presets" id="presets"></div>
-<label class="lab">Intensidade do estilo <output id="intVal">100%</output></label>
+<label class="lab">Intensidade do preset <output id="intVal">100%</output></label>
 <input type="range" id="intensidade" min="0" max="100" value="100">
-<label class="lab">Brilho <output id="briVal">0</output></label>
+<label class="lab">Exposição <output id="briVal">0</output></label>
 <input type="range" id="brilho" min="-40" max="40" value="0">
 <label class="lab">Contraste <output id="conVal">0</output></label>
 <input type="range" id="contraste" min="-40" max="40" value="0">
@@ -100,101 +102,199 @@ footer{color:#8f8a7c;font-size:13px;margin-top:28px;line-height:1.6}
 <button class="btn ghost" id="reset">↺ Voltar ao original</button>
 </div>
 <details><summary>Como isso entra no Live Fotos?</summary>
-<p>No painel do fotógrafo, ele escolhe o estilo uma vez no popup AL Vision. Toda foto que sobe do Drive para a página do evento já entra com esse filtro e a marca d'água na posição escolhida. Este painel é a vitrine/teste do motor de edição do Alisson Lira.</p></details>
+<p>No painel do fotógrafo, ele escolhe o preset uma vez no popup AL Vision. Toda foto que sobe do Drive para a página do evento já entra com essa edição profissional e a marca d'água na posição escolhida. Este painel é a vitrine/teste do motor de edição do Alisson Lira.</p></details>
 </section></div>
 <footer>AL Vision — produto de Alisson Lira. A edição deste painel roda 100% no seu navegador.</footer>
 </main><div class="toast" id="toast"></div>
 <script>
-const DEMO="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='900'><defs><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2b6cb0'/><stop offset='.45' stop-color='#ed8936'/><stop offset='.72' stop-color='#dd6b20'/><stop offset='1' stop-color='#742a2a'/></linearGradient><linearGradient id='m' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4a5568'/><stop offset='1' stop-color='#1a202c'/></linearGradient></defs><rect width='1200' height='900' fill='url(#c)'/><circle cx='860' cy='300' r='105' fill='#fbd38d'/><circle cx='860' cy='300' r='150' fill='#f6ad55' opacity='.35'/><path d='M0 620 L300 340 L520 560 L720 380 L980 600 L1200 440 L1200 900 L0 900 Z' fill='url(#m)'/><path d='M0 760 L260 600 L560 760 L860 610 L1200 760 L1200 900 L0 900 Z' fill='#171923'/><g fill='#0d0f14'><circle cx='470' cy='648' r='17'/><path d='M452 665 q18-12 36 0 l7 78 h-16 l-6-52 -8 52 h-16 Z'/></g><g fill='#fff' opacity='.85'><circle cx='140' cy='120' r='3'/><circle cx='330' cy='80' r='2.5'/><circle cx='560' cy='150' r='3'/><circle cx='1020' cy='90' r='2.5'/><circle cx='720' cy='70' r='2'/></g></svg>`);
-const PRESETS=[
-["original","Original","none"],
-["natural","Natural","brightness(1.07) saturate(1.22) contrast(1.10)"],
-["vibrante","Vibrante","brightness(1.06) saturate(1.85) contrast(1.16)"],
-["quente","Quente","brightness(1.08) saturate(1.45) contrast(1.08) sepia(.48) hue-rotate(-12deg)"],
-["frio","Frio","brightness(1.05) saturate(1.30) contrast(1.12) hue-rotate(-28deg)"],
-["casamento","Casamento","brightness(1.16) saturate(.82) contrast(.90) sepia(.14)"],
-["festa","Festa","brightness(1.10) saturate(1.70) contrast(1.28) hue-rotate(10deg)"],
-["preto-e-branco","P & B","grayscale(1) brightness(1.08) contrast(1.32)"]];
+/* AL Vision — motor de cor profissional (curva tonal, split tone, HSL
+   seletivo, grão e vinheta), inspirado no fluxo de editores profissionais
+   como o Lightroom. Mesmo motor no painel, no popup e na API. */
+var AL_PRESETS={
+"original":{nome:"Original",desc:"Sem edição",css:"none"},
+"natural-pro":{nome:"Natural Pro",desc:"Equilíbrio limpo, cor fiel",exp:.05,contraste:12,sombras:18,realces:-15,vibracao:18,saturacao:4,curvaS:12,vinheta:8,nitidez:.7,css:"brightness(1.05) saturate(1.18) contrast(1.08)",hsl:{verde:[0,8,0],azul:[0,10,0]}},
+"editorial":{nome:"Editorial",desc:"Contraste seco, cor contida",contraste:22,sombras:10,realces:-25,pretos:-12,temp:-6,vibracao:-8,saturacao:-14,fade:6,curvaS:20,vinheta:18,grao:4,nitidez:.9,css:"brightness(1.02) saturate(.82) contrast(1.18)",splitS:[70,90,110,10],hsl:{verde:[0,-30,-5],laranja:[0,-12,0],azul:[0,-18,0]}},
+"retrato-luz":{nome:"Retrato & Luz",desc:"Pele suave, luz macia",exp:.12,contraste:6,sombras:28,realces:-30,brancos:10,temp:10,vibracao:10,saturacao:-4,fade:8,curvaS:8,vinheta:12,nitidez:.5,css:"brightness(1.1) saturate(1.05) contrast(1.04) sepia(.12)",splitH:[255,205,160,14],hsl:{laranja:[0,-14,10],vermelho:[0,-8,6]}},
+"casamento-fineart":{nome:"Casamento Fine Art",desc:"Claro, pastel, atemporal",exp:.18,contraste:-8,sombras:35,realces:-35,pretos:15,temp:8,vibracao:-6,saturacao:-18,fade:14,curvaS:-6,vinheta:6,nitidez:.45,css:"brightness(1.16) saturate(.82) contrast(.92) sepia(.1)",splitH:[255,240,215,16],hsl:{verde:[0,-35,12],azul:[0,-25,8],laranja:[0,-10,8]}},
+"hora-dourada":{nome:"Hora Dourada",desc:"Sol quente, dourado rico",exp:.08,contraste:14,sombras:20,realces:-20,temp:38,tint:6,vibracao:22,saturacao:8,fade:5,curvaS:14,vinheta:22,grao:5,nitidez:.7,css:"brightness(1.07) saturate(1.3) contrast(1.1) sepia(.35) hue-rotate(-8deg)",splitH:[255,180,90,22],splitS:[60,70,80,8],hsl:{laranja:[0,22,6],amarelo:[0,18,4],verde:[0,-18,-6],azul:[0,-28,0]}},
+"cinema":{nome:"Cinema",desc:"Sombras teal, luz quente, grão",exp:-.02,contraste:20,sombras:12,realces:-28,pretos:-8,temp:-4,vibracao:-12,saturacao:-16,fade:12,curvaS:22,vinheta:38,grao:13,nitidez:.6,css:"brightness(1.02) saturate(.84) contrast(1.16)",splitS:[0,95,105,26],splitH:[255,185,110,18],hsl:{verde:[0,-28,-4],azul:[0,-10,-8],laranja:[0,8,2]}},
+"festa-flash":{nome:"Festa & Flash",desc:"Impacto, cor viva, preto firme",exp:.06,contraste:26,sombras:22,realces:-18,pretos:-14,temp:-8,vibracao:30,saturacao:12,curvaS:24,vinheta:26,grao:6,nitidez:1,css:"brightness(1.06) saturate(1.45) contrast(1.2)",splitS:[50,70,130,10],hsl:{azul:[0,20,0],roxo:[0,18,0],laranja:[0,10,0]}},
+"pb-classico":{nome:"P&B Clássico",desc:"Preto e branco de filme",contraste:30,sombras:15,realces:-20,pretos:-18,saturacao:-100,fade:8,curvaS:28,vinheta:42,grao:17,nitidez:.9,css:"grayscale(1) brightness(1.05) contrast(1.28)",splitS:[70,85,110,10],splitH:[255,225,190,10],hsl:{vermelho:[0,0,10],laranja:[0,0,14],amarelo:[0,0,8],verde:[0,0,-6],azul:[0,0,-16]}}
+};
+var AL_ALIAS={natural:"natural-pro",vibrante:"festa-flash",quente:"hora-dourada",frio:"editorial",casamento:"casamento-fineart",festa:"festa-flash","preto-e-branco":"pb-classico"};
+function alPreset(chave){return AL_PRESETS[AL_ALIAS[chave]||chave]||AL_PRESETS["natural-pro"]}
+function alChave(chave){return AL_PRESETS[AL_ALIAS[chave]||chave]?(AL_ALIAS[chave]||chave):"natural-pro"}
+var AL_FAIXAS={vermelho:0,laranja:30,amarelo:60,verde:120,aqua:180,azul:240,roxo:280,magenta:320};
+function alPesoFaixa(h,centro){var d=Math.abs(h-centro);if(d>180)d=360-d;return Math.max(0,1-d/55)}
+/* Processa ImageData (ou {data,width,height}) no lugar. intensidade 0-100.
+   ajustes: {brilho,contraste,saturacao} extras dos sliders (-100..100). */
+function alProcessar(img,chave,intensidade,ajustes){
+ var p=alPreset(chave),d=img.data,w=img.width,h=img.height;
+ var k=(intensidade==null?100:intensidade)/100;
+ ajustes=ajustes||{};
+ var expMul=Math.pow(2,(p.exp||0)+ (ajustes.brilho||0)/220);
+ var temp=(p.temp||0)/100,tint=(p.tint||0)/100;
+ var rMul=expMul*(1+temp*.16),gMul=expMul*(1+tint*.05),bMul=expMul*(1-temp*.16);
+ var cont=((p.contraste||0)+(ajustes.contraste||0))/100;
+ var som=(p.sombras||0)/100,rea=(p.realces||0)/100,bra=(p.brancos||0)/100,pre=(p.pretos||0)/100;
+ var fade=(p.fade||0)/255,curva=(p.curvaS||0)/100;
+ var satExtra=(ajustes.saturacao||0)/100;
+ var vin=(p.vinheta||0)/100,grao=(p.grao||0)/100;
+ var cx=w/2,cy=h/2,maxDist=Math.sqrt(cx*cx+cy*cy);
+ for(var i=0;i<d.length;i+=4){
+  var px=(i/4)%w,py=((i/4)/w)|0;
+  var or=d[i]/255,og=d[i+1]/255,ob=d[i+2]/255;
+  var r=or*rMul,g=og*gMul,b=ob*bMul;
+  var lum=.2126*r+.7152*g+.0722*b;
+  /* regiões tonais (sombras/realces/brancos/pretos) */
+  var ajuste=som*.34*Math.pow(1-lum,2)+rea*.34*lum*lum+bra*.2*Math.pow(lum,4)+pre*.22*Math.pow(1-lum,4);
+  r+=ajuste;g+=ajuste;b+=ajuste;
+  /* contraste + curva tonal (fade nos pretos + S) */
+  r=(r-.5)*(1+cont*.55)+.5;g=(g-.5)*(1+cont*.55)+.5;b=(b-.5)*(1+cont*.55)+.5;
+  r=fade+r*(1-fade)+curva*.16*Math.sin((Math.min(1,Math.max(0,r))-.5)*Math.PI);
+  g=fade+g*(1-fade)+curva*.16*Math.sin((Math.min(1,Math.max(0,g))-.5)*Math.PI);
+  b=fade+b*(1-fade)+curva*.16*Math.sin((Math.min(1,Math.max(0,b))-.5)*Math.PI);
+  r=Math.min(1,Math.max(0,r));g=Math.min(1,Math.max(0,g));b=Math.min(1,Math.max(0,b));
+  /* HSL seletivo + vibração/saturação */
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,delta=mx-mn;
+  if(delta>0.0001||p.saturacao===-100){
+   var hue;
+   if(delta<0.0001)hue=0;
+   else if(mx===r)hue=60*(((g-b)/delta)%6);
+   else if(mx===g)hue=60*((b-r)/delta+2);
+   else hue=60*((r-g)/delta+4);
+   if(hue<0)hue+=360;
+   var s=delta<0.0001?0:delta/(1-Math.abs(2*l-1)||1);
+   if(p.hsl){for(var faixa in p.hsl){var peso=alPesoFaixa(hue,AL_FAIXAS[faixa]);if(peso>0){var aj=p.hsl[faixa];hue+=aj[0]*peso;s*=1+(aj[1]/100)*peso;l+=aj[2]/100*peso*.5}}}
+   var vib=(p.vibracao||0)/100;
+   s*=1+vib*(1-s)+((p.saturacao||0)/100)+satExtra;
+   s=Math.min(1,Math.max(0,s));l=Math.min(1,Math.max(0,l));
+   if(hue<0)hue+=360;if(hue>=360)hue-=360;
+   var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((hue/60)%2-1)),m=l-c/2;
+   if(hue<60){r=c;g=x;b=0}else if(hue<120){r=x;g=c;b=0}else if(hue<180){r=0;g=c;b=x}
+   else if(hue<240){r=0;g=x;b=c}else if(hue<300){r=x;g=0;b=c}else{r=c;g=0;b=x}
+   r+=m;g+=m;b+=m;
+  }else if(satExtra||p.vibracao){
+   var media=(r+g+b)/3,f=1+satExtra+((p.vibracao||0)/100)*.5;
+   r=media+(r-media)*f;g=media+(g-media)*f;b=media+(b-media)*f;
+  }
+  /* split tone: cor nas sombras e nas luzes */
+  lum=.2126*r+.7152*g+.0722*b;
+  if(p.splitS){var ws=Math.pow(1-lum,2)*(p.splitS[3]/100)*.55;r+=(p.splitS[0]/255-lum)*ws;g+=(p.splitS[1]/255-lum)*ws;b+=(p.splitS[2]/255-lum)*ws}
+  if(p.splitH){var wh=lum*lum*(p.splitH[3]/100)*.55;r+=(p.splitH[0]/255-lum)*wh;g+=(p.splitH[1]/255-lum)*wh;b+=(p.splitH[2]/255-lum)*wh}
+  /* mistura pela intensidade */
+  r=or+(r-or)*k;g=og+(g-og)*k;b=ob+(b-ob)*k;
+  /* vinheta */
+  if(vin>0){var dx=px-cx,dy=py-cy,dist=Math.sqrt(dx*dx+dy*dy)/maxDist;var vf=1-vin*k*Math.pow(Math.max(0,dist-.45)/.55,2)*.85;r*=vf;g*=vf;b*=vf}
+  /* grão de filme (determinístico, mais forte nos meios-tons/sombras) */
+  if(grao>0){var hash=Math.sin(px*127.1+py*311.7)*43758.5453;var ruido=(hash-Math.floor(hash)-.5)*grao*k*.3*(1-Math.abs(lum-.35));r+=ruido;g+=ruido;b+=ruido}
+  d[i]=Math.min(255,Math.max(0,r*255));
+  d[i+1]=Math.min(255,Math.max(0,g*255));
+  d[i+2]=Math.min(255,Math.max(0,b*255));
+ }
+ return img;
+}
+
+const DEMO="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='900'><defs><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3a7bd5'/><stop offset='.42' stop-color='#f2a65a'/><stop offset='.68' stop-color='#d96c33'/><stop offset='1' stop-color='#5b2a3a'/></linearGradient><linearGradient id='v' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3f7a4e'/><stop offset='1' stop-color='#17301f'/></linearGradient></defs><rect width='1200' height='900' fill='url(#c)'/><circle cx='870' cy='290' r='100' fill='#ffe3a3'/><circle cx='870' cy='290' r='155' fill='#ffb35c' opacity='.35'/><path d='M0 600 L300 330 L520 545 L720 370 L980 585 L1200 430 L1200 900 L0 900Z' fill='#4a5a75'/><path d='M0 740 L280 585 L580 745 L880 600 L1200 745 L1200 900 L0 900Z' fill='url(#v)'/><g><circle cx='470' cy='620' r='34' fill='#c68863'/><path d='M436 606 q34-42 68 0 q4-52-34-56 q-38 4-34 56Z' fill='#2b1c14'/><path d='M425 760 q6-96 45-104 q39 8 45 104 l14 140 h-34 l-16-104 -18 104 h-34Z' fill='#7a2e35'/></g><g fill='#fff' opacity='.85'><circle cx='140' cy='110' r='3'/><circle cx='330' cy='75' r='2.5'/><circle cx='560' cy='140' r='3'/><circle cx='1030' cy='85' r='2.5'/></g></svg>`);
 const POS=[["superior-esquerdo","↖"],["centro-topo","↑"],["superior-direito","↗"],["centro-esquerdo","←"],["centro","◎"],["centro-direito","→"],["inferior-esquerdo","↙"],["centro-baixo","↓"],["inferior-direito","↘"]];
-let preset="vibrante",posicao="inferior-esquerdo",srcAtual=DEMO,nomeArquivo="foto-exemplo";
+let preset="cinema",posicao="inferior-esquerdo",srcAtual=DEMO,nomeArquivo="foto-exemplo",imgAtual=null;
 const $=id=>document.getElementById(id);
-function filtro(){
- const base=PRESETS.find(p=>p[0]===preset)[2];
- const extra=`brightness(${1+$("brilho").value/100}) contrast(${1+$("contraste").value/100}) saturate(${1+$("saturacao").value/100})`;
- return (base==="none"?"":base+" ")+extra;
+function ajustes(){return{brilho:+$("brilho").value,contraste:+$("contraste").value,saturacao:+$("saturacao").value}}
+function desenharProcessado(canvas,img,maxDim,chave,intensidade,aj){
+ const escala=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
+ canvas.width=Math.max(1,Math.round(img.naturalWidth*escala));
+ canvas.height=Math.max(1,Math.round(img.naturalHeight*escala));
+ const x=canvas.getContext("2d",{willReadFrequently:true});
+ x.drawImage(img,0,0,canvas.width,canvas.height);
+ if(chave!=="original"||aj.brilho||aj.contraste||aj.saturacao){
+  const dados=x.getImageData(0,0,canvas.width,canvas.height);
+  alProcessar(dados,chave,intensidade,aj);
+  x.putImageData(dados,0,0);
+ }
+ return canvas;
 }
 function pintar(){
- $("imgAntes").src=srcAtual;$("imgDepois").src=srcAtual;
- $("imgDepois").style.filter=filtro();
- $("imgDepois").style.opacity=$("intensidade").value/100;
- document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("on",b.dataset.v===preset));
- document.querySelectorAll(".preset img").forEach(i=>i.src=srcAtual);
- const nome=PRESETS.find(p=>p[0]===preset)[1];
- $("presetNome").textContent=nome;$("badgePreset").textContent="DEPOIS · "+nome.toUpperCase();
+ if(!imgAtual)return;
+ /* palco na proporção original: foto inteira, sem corte */
+ const ratio=imgAtual.naturalWidth/imgAtual.naturalHeight;
+ const comp=$("compare");
+ comp.style.aspectRatio=ratio;
+ comp.style.width="min(100%,"+(76*ratio)+"vh)";
+ $("imgAntes").src=srcAtual;
+ desenharProcessado($("canvasDepois"),imgAtual,1600,preset,+$("intensidade").value,ajustes());
+ document.querySelectorAll(".preset").forEach(b=>{
+  b.classList.toggle("on",b.dataset.v===preset);
+  desenharProcessado(b.querySelector("canvas"),imgAtual,220,b.dataset.v,100,{});
+ });
+ const p=AL_PRESETS[preset];
+ $("presetNome").textContent=p.nome;
+ $("badgePreset").textContent="DEPOIS · "+p.nome.toUpperCase();
  $("intVal").textContent=$("intensidade").value+"%";
  $("briVal").textContent=$("brilho").value;$("conVal").textContent=$("contraste").value;$("satVal").textContent=$("saturacao").value;
- const m=$("marcaPrev");m.textContent=$("marca").value.trim();
- m.style.cssText="";
- const p=posicao;
- if(p.includes("superior")||p==="centro-topo")m.style.top="16px";
- else if(p.includes("inferior")||p==="centro-baixo")m.style.bottom="16px";
+ const m=$("marcaPrev");m.textContent=$("marca").value.trim();m.style.cssText="";
+ if(posicao.includes("superior")||posicao==="centro-topo")m.style.top="16px";
+ else if(posicao.includes("inferior")||posicao==="centro-baixo")m.style.bottom="16px";
  else{m.style.top="50%";m.style.transform="translateY(-50%)"}
- if(p.includes("esquerdo"))m.style.left="18px";
- else if(p.includes("direito"))m.style.right="18px";
+ if(posicao.includes("esquerdo"))m.style.left="18px";
+ else if(posicao.includes("direito"))m.style.right="18px";
  else{m.style.left="50%";m.style.transform=(m.style.transform?m.style.transform+" ":"")+"translateX(-50%)"}
  document.querySelectorAll(".pos").forEach(b=>b.classList.toggle("on",b.dataset.v===posicao));
 }
-PRESETS.forEach(([v,n,f])=>{
- const b=document.createElement("button");b.className="preset";b.dataset.v=v;
- b.innerHTML=`<img alt=""><span>${n}</span>`;b.querySelector("img").style.filter=f;
- b.onclick=()=>{preset=v;pintar();toast("Estilo "+n+" aplicado ✓")};
+Object.keys(AL_PRESETS).forEach(v=>{
+ const p=AL_PRESETS[v],b=document.createElement("button");
+ b.className="preset";b.dataset.v=v;b.title=p.nome+" — "+p.desc;
+ b.innerHTML=`<canvas></canvas><span>${p.nome}</span><small>${p.desc}</small>`;
+ b.onclick=()=>{preset=v;pintar();toast(p.nome+" aplicado ✓")};
  $("presets").appendChild(b);
 });
 POS.forEach(([v,ic])=>{
  const b=document.createElement("button");b.className="pos";b.dataset.v=v;b.textContent=ic;b.title=v.replaceAll("-"," ");
  b.onclick=()=>{posicao=v;pintar()};$("posGrid").appendChild(b);
 });
-["intensidade","brilho","contraste","saturacao"].forEach(id=>$(id).addEventListener("input",pintar));
+let raf=null;
+function pintarLeve(){if(raf)return;raf=requestAnimationFrame(()=>{raf=null;pintar()})}
+["intensidade","brilho","contraste","saturacao"].forEach(id=>$(id).addEventListener("input",pintarLeve));
 $("marca").addEventListener("input",pintar);
 function split(v){$("after").style.clipPath=`inset(0 0 0 ${v}%)`;$("handle").style.left=v+"%"}
 split(50);
-let drag=false;
-const comp=$("compare");
+let drag=false;const comp=$("compare");
 function mover(e){const r=comp.getBoundingClientRect();split(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)))}
 comp.addEventListener("pointerdown",e=>{drag=true;comp.setPointerCapture(e.pointerId);mover(e)});
 comp.addEventListener("pointermove",e=>drag&&mover(e));
 comp.addEventListener("pointerup",()=>drag=false);
+function carregar(src,nome){
+ const img=new Image();
+ img.onload=()=>{imgAtual=img;srcAtual=src;nomeArquivo=nome;pintar()};
+ img.onerror=()=>toast("Não consegui abrir essa imagem");
+ img.src=src;
+}
 function receber(f){
  if(!f)return;
  if(!f.type.startsWith("image/"))return toast("Isso não é uma imagem");
  if(f.size>25*1024*1024)return toast("Foto maior que 25 MB");
- srcAtual=URL.createObjectURL(f);nomeArquivo=f.name.replace(/\.[^.]+$/,"");
- pintar();$("status").textContent="Sua foto carregada ✓ Toque nos estilos e arraste a barrinha.";$("status").className="status ok";
- toast("Foto carregada ✓");
+ carregar(URL.createObjectURL(f),f.name.replace(/\.[^.]+$/,""));
+ $("status").textContent="Sua foto carregada inteira, sem corte ✓ Toque nos presets e arraste a barrinha.";
+ $("status").className="status ok";toast("Foto carregada ✓");
 }
 $("trocar").onclick=()=>$("file").click();
 $("file").onchange=e=>receber(e.target.files[0]);
 ["dragover","drop"].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();if(ev==="drop")receber(e.dataTransfer.files[0])}));
-$("demo").onclick=()=>{srcAtual=DEMO;nomeArquivo="foto-exemplo";pintar();toast("Foto de exemplo ✓")};
+$("demo").onclick=()=>{carregar(DEMO,"foto-exemplo");toast("Foto de exemplo ✓")};
 $("reset").onclick=()=>{preset="original";$("intensidade").value=100;$("brilho").value=0;$("contraste").value=0;$("saturacao").value=0;pintar();toast("Voltou ao original")};
 let toastT;function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2200)}
 $("baixar").onclick=()=>{
- const img=new Image();
- img.onload=()=>{
-  const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
-  const x=c.getContext("2d");
-  x.drawImage(img,0,0);
-  x.globalAlpha=$("intensidade").value/100;x.filter=filtro();x.drawImage(img,0,0);
-  x.globalAlpha=1;x.filter="none";
-  const marca=$("marca").value.trim();
+ if(!imgAtual)return;
+ toast("Processando em alta qualidade…");
+ setTimeout(()=>{
+  const c=desenharProcessado(document.createElement("canvas"),imgAtual,4200,preset,+$("intensidade").value,ajustes());
+  const x=c.getContext("2d"),marca=$("marca").value.trim();
   if(marca){
-   const menor=Math.min(c.width,c.height),fonte=Math.max(16,menor*.034),m=menor*.03;
+   const menor=Math.min(c.width,c.height),fonte=Math.max(16,menor*.033),m=menor*.028;
    x.font=`800 ${fonte}px Archivo, Arial`;x.fillStyle="rgba(255,255,255,.95)";
    x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=fonte/5;
-   const p=posicao;
-   x.textAlign=p.includes("esquerdo")?"left":p.includes("direito")?"right":"center";
-   const px=p.includes("esquerdo")?m:p.includes("direito")?c.width-m:c.width/2;
-   const py=(p.includes("superior")||p==="centro-topo")?m+fonte*.8:(p.includes("inferior")||p==="centro-baixo")?c.height-m:c.height/2;
+   x.textAlign=posicao.includes("esquerdo")?"left":posicao.includes("direito")?"right":"center";
+   const px=posicao.includes("esquerdo")?m:posicao.includes("direito")?c.width-m:c.width/2;
+   const py=(posicao.includes("superior")||posicao==="centro-topo")?m+fonte*.8:(posicao.includes("inferior")||posicao==="centro-baixo")?c.height-m:c.height/2;
    x.fillText(marca,px,py);
   }
   c.toBlob(b=>{
@@ -202,8 +302,7 @@ $("baixar").onclick=()=>{
    a.download=nomeArquivo+"-al-vision-"+preset+".jpg";a.click();
    toast("Foto editada baixada ✓");
   },"image/jpeg",.94);
- };
- img.src=srcAtual;
+ },30);
 };
-pintar();
+carregar(DEMO,"foto-exemplo");
 </script></body></html>
