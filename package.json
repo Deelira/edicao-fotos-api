@@ -1,0 +1,19 @@
+{
+  "name": "edicao-fotos-api",
+  "version": "1.0.0",
+  "description": "API de edição de imagem para fotógrafos — pacote adicional do Live Fotos",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/servidor.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "sharp": "^0.35.6"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}
