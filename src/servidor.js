@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const PORTA = process.env.PORT || 3000;
@@ -57,16 +58,28 @@ async function baixar(url) {
 }
 
 const servidor = http.createServer(async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin','*');
+  res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers','Content-Type');
+  if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
   const u = new URL(req.url, 'http://localhost');
   const json = (cod, obj) => { res.writeHead(cod, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
   try {
-    if (req.method === 'GET' && u.pathname === '/') return json(200, { servico: 'API de Edição de Fotos — Alisson Lira', presets: Object.keys(PRESETS), uso: 'POST /editar {url, preset, marca} ou envie a imagem crua no corpo com ?preset=vibrante&marca=@fotografo' });
+    if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/painel')) { try { const html = await readFile(new URL('../public/index.html', import.meta.url)); res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}); return res.end(html); } catch { return json(500,{erro:'Painel não encontrado'}); } }
+    if (req.method === 'GET' && u.pathname === '/api') return json(200, { servico: 'AL Vision — edição de fotos por Alisson Lira', presets: Object.keys(PRESETS), uso: 'POST /editar {url, preset, marca} ou envie a imagem crua no corpo com ?preset=vibrante&marca=@fotografo' });
     if (req.method === 'GET' && u.pathname === '/saude') return json(200, { ok: true });
+    if (req.method === 'GET' && u.pathname === '/editar') {
+      const url = u.searchParams.get('url');
+      if (!url) throw new Error('Informe a url da imagem');
+      const editada = await editar(await baixar(url), { preset: u.searchParams.get('preset') || 'natural', marca: u.searchParams.get('marca'), qualidade: Math.min(100,Math.max(50,parseInt(u.searchParams.get('qualidade'))||92)) });
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': editada.length, 'Cache-Control': 'public, max-age=86400' });
+      return res.end(editada);
+    }
     if (req.method === 'POST' && u.pathname === '/editar') {
       const partes = []; let total = 0;
       for await (const c of req) { total += c.length; if (total > LIMITE) throw new Error('Arquivo maior que 25 MB'); partes.push(c); }
       const corpo = Buffer.concat(partes);
-      let buffer, opcoes = { preset: u.searchParams.get('preset') || 'natural', marca: u.searchParams.get('marca') };
+      let buffer, opcoes = { preset: u.searchParams.get('preset') || 'natural', marca: u.searchParams.get('marca'), qualidade: Math.min(100,Math.max(50,parseInt(u.searchParams.get('qualidade'))||92)) };
       if ((req.headers['content-type'] || '').includes('application/json')) {
         const dados = JSON.parse(corpo.toString());
         if (!dados.url) throw new Error('Informe a url da imagem');
