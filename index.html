@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL Vision — Painel de Teste | Alisson Lira</title>
+<meta name="description" content="Teste a API de edição de fotos: suba uma foto, escolha o preset, compare antes e depois e baixe.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121110;color:#f2efe7;font-family:Archivo,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 18px 56px}
+.logo{font-weight:900;font-size:30px;letter-spacing:-.04em}.logo i{color:#ff6a26;font-style:normal}
+.tag{font-family:"IBM Plex Mono",monospace;color:#a8a396;font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin-top:4px}
+h1{font-size:clamp(34px,6vw,64px);line-height:.95;letter-spacing:-.045em;margin:34px 0 10px;max-width:760px}
+h1 em{color:#ff6a26;font-style:normal}.sub{color:#c9c3b4;font-size:18px;line-height:1.5;max-width:720px}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:18px;margin-top:28px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#1a1917;border:1px solid #33302a;border-radius:22px;padding:20px}
+label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a8a396;display:block;margin:18px 0 8px}
+label:first-child{margin-top:0}
+.drop{border:1.5px dashed #4a463d;border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer;transition:.2s;background:#161513}
+.drop:hover,.drop.over{border-color:#ff6a26;background:#201913}.drop b{font-size:17px}.drop span{display:block;color:#a8a396;font-size:13px;margin-top:6px;line-height:1.45}
+input[type=text],input[type=url]{width:100%;background:#121110;border:1px solid #33302a;color:#f2efe7;border-radius:12px;padding:13px 14px;font:inherit;outline:none}
+input:focus{border-color:#ff6a26}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.preset{border:1px solid #3a372f;background:#26241f;color:#f2efe7;border-radius:999px;padding:9px 13px;font:700 13px Archivo;cursor:pointer}
+.preset.on{background:#ff6a26;border-color:#ff6a26;color:#fff}
+input[type=range]{width:100%;accent-color:#ff6a26}
+.btn{width:100%;border:0;border-radius:14px;padding:16px;font:900 16px Archivo;cursor:pointer;margin-top:20px}
+.primary{background:#ff6a26;color:#fff}.primary:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:#26241f;color:#f2efe7;border:1px solid #3a372f}
+.status{font-size:13px;line-height:1.5;color:#a8a396;margin-top:14px;min-height:20px}.status.ok{color:#7bd88f}.status.err{color:#ff8a7a}
+.compare{position:relative;border-radius:18px;overflow:hidden;background:#0d0c0b;min-height:420px;display:grid;place-items:center}
+.compare img{width:100%;height:100%;max-height:72vh;object-fit:contain;display:block}
+.afterWrap{position:absolute;inset:0;overflow:hidden}.afterWrap img{position:absolute;inset:0}
+.handle{position:absolute;top:0;bottom:0;width:3px;background:#ff6a26;transform:translateX(-50%);z-index:3;pointer-events:none}
+.handle:after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#ff6a26;color:#fff;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900}
+.badge{position:absolute;top:14px;z-index:4;background:rgba(0,0,0,.68);padding:7px 10px;border-radius:999px;font:600 11px "IBM Plex Mono";letter-spacing:.12em}
+.badge.l{left:14px}.badge.r{right:14px}
+.empty{padding:70px 24px;text-align:center;color:#a8a396;line-height:1.6}.empty b{color:#f2efe7;font-size:22px;display:block;margin-bottom:8px}
+.sliderRow{display:flex;align-items:center;gap:12px;margin-top:14px;color:#a8a396;font:600 11px "IBM Plex Mono";letter-spacing:.1em}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.meta span{background:#26241f;border:1px solid #33302a;border-radius:999px;padding:7px 10px;font-size:12px;color:#c9c3b4}
+footer{color:#8f8a7c;font-size:13px;margin-top:26px;line-height:1.6}code{color:#ffb38f}
+</style></head><body><main class="wrap">
+<div class="logo">AL Vision<i>.</i></div><div class="tag">por Alisson Lira · edição automática de fotos</div>
+<h1>Sua foto, editada <em>na hora.</em></h1>
+<p class="sub">Suba uma foto, escolha o estilo, compare o antes e depois arrastando a barrinha e baixe o resultado. É o motor de edição do Alisson Lira, pacote adicional do Live Fotos.</p>
+<div class="grid">
+<section class="card">
+<label>1 · Foto</label>
+<div class="drop" id="drop" tabindex="0"><b>Toque para escolher a foto</b><span>ou arraste aqui · JPG, PNG ou WebP · até 25 MB</span></div>
+<input type="file" id="file" accept="image/*" hidden>
+<label>2 · Estilo (preset)</label><div class="presets" id="presets"></div>
+<label>3 · Marca d'água (opcional)</label><input type="text" id="marca" placeholder="@seuinstagram" maxlength="60">
+<label>Qualidade do JPEG · <span id="qVal">92</span></label><input type="range" id="qualidade" min="70" max="100" value="92">
+<label>Endereço da API</label><input type="url" id="api" spellcheck="false">
+<button class="btn primary" id="editar" disabled>Editar foto</button>
+<button class="btn ghost" id="baixar" disabled>Baixar foto editada</button>
+<div class="status" id="status">Escolha uma foto para começar.</div>
+</section>
+<section class="card">
+<div class="compare" id="compare"><div class="empty"><b>Antes × depois aparece aqui</b>Depois de editar, arraste a barrinha laranja para comparar.</div></div>
+<div class="sliderRow" id="sliderRow" hidden><span>ANTES</span><input type="range" id="split" min="0" max="100" value="50"><span>DEPOIS</span></div>
+<div class="meta" id="meta"></div>
+</section></div>
+<footer>O painel chama <code>POST /editar</code> da API. Se a API ainda não estiver no ar neste endereço, ele edita no próprio navegador só para você testar os estilos — o resultado oficial vem da API. Criado por Alisson Lira.</footer>
+</main>
+<script>
+const PRESETS=[['natural','Natural'],['vibrante','Vibrante'],['quente','Quente'],['frio','Frio'],['casamento','Casamento'],['festa','Festa'],['preto-e-branco','Preto e branco']];
+const CSS={natural:'brightness(1.03) saturate(1.08) contrast(1.04)',vibrante:'brightness(1.04) saturate(1.35) contrast(1.10)',quente:'brightness(1.05) saturate(1.15) contrast(1.05) sepia(.22)',frio:'brightness(1.02) saturate(1.05) contrast(1.06) hue-rotate(-8deg)',casamento:'brightness(1.08) saturate(.92) contrast(.96)',festa:'brightness(1.06) saturate(1.28) contrast(1.14)','preto-e-branco':'grayscale(1) brightness(1.03) contrast(1.12)'};
+let preset='natural',arquivo=null,antesURL=null,depoisURL=null,depoisBlob=null;
+const $=id=>document.getElementById(id);
+$('api').value=(location.protocol.startsWith('http')&&!location.hostname.endsWith('github.io'))?location.origin:'http://localhost:3000';
+PRESETS.forEach(([v,n])=>{const b=document.createElement('button');b.className='preset'+(v===preset?' on':'');b.textContent=n;b.onclick=()=>{preset=v;document.querySelectorAll('.preset').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(arquivo)editar()};$('presets').appendChild(b)});
+$('qualidade').oninput=e=>$('qVal').textContent=e.target.value;
+const drop=$('drop');drop.onclick=()=>$('file').click();drop.onkeydown=e=>{if(e.key==='Enter')$('file').click()};
+['dragover','dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.toggle('over',ev==='dragover');if(ev==='drop')receber(e.dataTransfer.files[0])}));
+$('file').onchange=e=>receber(e.target.files[0]);
+function status(t,c=''){$('status').textContent=t;$('status').className='status '+c}
+function receber(f){if(!f)return;if(!f.type.startsWith('image/'))return status('Isso não parece uma imagem. Escolha JPG, PNG ou WebP.','err');if(f.size>25*1024*1024)return status('Foto maior que 25 MB.','err');
+arquivo=f;antesURL=URL.createObjectURL(f);depoisURL=null;$('baixar').disabled=true;$('editar').disabled=false;
+$('compare').innerHTML=`<img src="${antesURL}" alt="Foto original"><span class="badge l">ANTES</span>`;$('sliderRow').hidden=true;
+$('meta').innerHTML=`<span>${f.name}</span><span>${(f.size/1024/1024).toFixed(2)} MB</span>`;
+status('Foto pronta. Toque em “Editar foto”.');}
+async function editar(){if(!arquivo)return;$('editar').disabled=true;status('Editando…');
+const marca=$('marca').value.trim(),q=$('qualidade').value,base=$('api').value.replace(/\/$/,'');
+try{const r=await fetch(`${base}/editar?preset=${encodeURIComponent(preset)}&qualidade=${q}`+(marca?`&marca=${encodeURIComponent(marca)}`:''),{method:'POST',headers:{'Content-Type':arquivo.type||'image/jpeg'},body:arquivo});
+if(!r.ok)throw new Error((await r.json().catch(()=>({}))).erro||('API respondeu '+r.status));
+depoisBlob=await r.blob();mostrar('Editada pela API ✓','ok');}
+catch(e){try{depoisBlob=await editarNoNavegador(marca,q);mostrar('API não respondeu neste endereço — editei no navegador só para teste. Suba a API (Render) e cole o endereço dela acima para o resultado oficial.','err');}
+catch(_){status('Não consegui editar: '+e.message,'err')}}
+$('editar').disabled=false;}
+function mostrar(msg,cls){depoisURL=URL.createObjectURL(depoisBlob);
+$('compare').innerHTML=`<img src="${antesURL}" alt="Antes"><div class="afterWrap" id="afterWrap"><img src="${depoisURL}" alt="Depois"></div><div class="handle" id="handle"></div><span class="badge l">ANTES</span><span class="badge r">DEPOIS</span>`;
+$('sliderRow').hidden=false;$('baixar').disabled=false;aplicarSplit(50);$('split').value=50;status(msg,cls);
+$('meta').insertAdjacentHTML('beforeend',`<span>preset: ${preset}</span><span>saída: ${(depoisBlob.size/1024).toFixed(0)} KB</span>`);}
+function aplicarSplit(v){const w=$('afterWrap'),h=$('handle');if(!w)return;w.style.clipPath=`inset(0 0 0 ${v}%)`;h.style.left=v+'%'}
+$('split').oninput=e=>aplicarSplit(e.target.value);
+let arrastando=false;$('compare').addEventListener('pointerdown',e=>{arrastando=true;mover(e)});addEventListener('pointerup',()=>arrastando=false);
+$('compare').addEventListener('pointermove',e=>{if(arrastando)mover(e)});
+function mover(e){const r=$('compare').getBoundingClientRect();const v=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));$('split').value=v;aplicarSplit(v)}
+function editarNoNavegador(marca,q){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.filter=CSS[preset];x.drawImage(img,0,0);
+if(marca){const menor=Math.min(c.width,c.height),fonte=Math.max(14,menor*.033),m=menor*.028;x.filter='none';x.font=`600 ${fonte}px Arial`;x.textAlign='right';x.fillStyle='rgba(255,255,255,.92)';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=fonte/8;x.fillText(marca,c.width-m,c.height-m)}
+c.toBlob(b=>b?res(b):rej(new Error('falha no canvas')),'image/jpeg',q/100)};img.onerror=rej;img.src=antesURL})}
+$('editar').onclick=editar;
+$('baixar').onclick=()=>{if(!depoisURL)return;const a=document.createElement('a');a.href=depoisURL;a.download='foto-editada-'+preset+'.jpg';a.click()};
+</script></body></html>

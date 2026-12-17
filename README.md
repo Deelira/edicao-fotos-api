@@ -1,6 +1,9 @@
-# API de Edição de Fotos
+# AL Vision — API de Edição de Fotos
 
-Pacote adicional do sistema Live Fotos: edição automática de imagem para fotógrafos — ajuste de luz, cor, contraste e nitidez com presets por estilo e marca d'água opcional. API separada: o sistema principal consulta esta API quando o fotógrafo contrata o pacote de edição.
+Produto do Alisson Lira, pacote adicional do sistema Live Fotos: edição automática de imagem para fotógrafos — ajuste de luz, cor, contraste e nitidez com presets por estilo e marca d'água opcional. API separada: o sistema principal consulta esta API quando o fotógrafo contrata o pacote de edição.
+
+## Painel visual de teste
+Abra `/` ou `/painel` do serviço (ex.: `http://localhost:3000/`): suba a foto, escolha preset/marca, compare antes/depois e baixe. O painel chama `POST /editar`. `GET /api` lista os presets em JSON. O mesmo painel está em `index.html` na raiz para GitHub Pages — nesse caso cole o endereço da API publicada no campo "Endereço da API".
 
 ## Presets
 `natural` · `vibrante` · `quente` · `frio` · `casamento` (suave) · `festa` · `preto-e-branco`
